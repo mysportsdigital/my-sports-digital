@@ -22,8 +22,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
 
-      - name: Video dosyalarını kontrol et
-        run: |
-          python --version
-          ffmpeg -version
-          ls -lh
+      - name: Gerekli Python kütüphaneleri
+        run: pip install pillow
+
+      - name: Videoyu oluştur
+        run: python render.py
+
+      - name: Videoyu indirilebilir hale getir
+        uses: actions/upload-artifact@v4
+        with:
+          name: MY-Sports-Digital-Video
+          path: output.mp4
+          retention-days: 7
