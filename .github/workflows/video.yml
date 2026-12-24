@@ -17,13 +17,20 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: FFmpeg kurulumu
+      - name: FFmpeg ve Lato font kurulumu
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg fonts-lato
 
-      - name: Gerekli Python kütüphaneleri
-        run: pip install pillow
+      - name: Python kütüphanelerini kur
+        run: |
+          pip install pillow
+
+      - name: Lato font kontrolü
+        run: |
+          test -f /usr/share/fonts/truetype/lato/Lato-Regular.ttf
+          test -f /usr/share/fonts/truetype/lato/Lato-Bold.ttf
+          echo "Lato fontları başarıyla kuruldu."
 
       - name: Videoyu oluştur
         run: python render.py
