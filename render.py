@@ -18,27 +18,25 @@ if len(news) != 5:
 if not os.path.exists("background.mp4"):
     raise FileNotFoundError("background.mp4 bulunamadı.")
 
-# Modern ve temiz yazı tipi
-regular_path = "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf"
-bold_path = "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"
+# Modern Lato yazı tipi
+regular_path = "/usr/share/fonts/truetype/lato/Lato-Regular.ttf"
+bold_path = "/usr/share/fonts/truetype/lato/Lato-Bold.ttf"
 
 if not os.path.exists(regular_path):
-    regular_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-    bold_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    raise FileNotFoundError("Lato fontu bulunamadı.")
 
-title_font = ImageFont.truetype(bold_path, 38)
-number_font = ImageFont.truetype(bold_path, 25)
+title_font = ImageFont.truetype(bold_path, 35)
+number_font = ImageFont.truetype(bold_path, 22)
 
-# Şeffaf tasarım katmanı
 overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
 draw = ImageDraw.Draw(overlay)
 
-# ÜST BAŞLIK: yalnızca SPORUN GÜNDEMİ
+# Üst başlık
 draw.rounded_rectangle(
     (35, 22, 685, 100),
     radius=22,
-    fill=(255, 255, 255, 205),
-    outline=(0, 190, 215, 190),
+    fill=(255, 255, 255, 190),
+    outline=(0, 190, 215, 180),
     width=2
 )
 
@@ -70,7 +68,7 @@ def wrap_text(text, font, max_width):
 
     return lines
 
-# Beş haber için geniş ve dengeli kartlar
+# Beş haber kartı
 card_top = 115
 card_height = 218
 gap = 10
@@ -78,24 +76,24 @@ gap = 10
 for i, item in enumerate(news):
     y = card_top + i * (card_height + gap)
 
-    # Daha şeffaf haber kutusu
+    # Daha şeffaf beyaz kart
     draw.rounded_rectangle(
         (28, y, 692, y + card_height),
         radius=22,
-        fill=(255, 255, 255, 170),
-        outline=(0, 190, 215, 190),
+        fill=(255, 255, 255, 145),
+        outline=(0, 190, 215, 180),
         width=2
     )
 
-    # Küçük ve zarif haber numarası
+    # Küçük haber numarası
     draw.rounded_rectangle(
-        (43, y + 18, 88, y + 63),
-        radius=12,
+        (43, y + 18, 84, y + 59),
+        radius=11,
         fill=(0, 155, 195, 235)
     )
 
     draw.text(
-        (65, y + 40),
+        (63, y + 38),
         str(i + 1),
         font=number_font,
         fill=(255, 255, 255),
@@ -104,7 +102,10 @@ for i, item in enumerate(news):
 
     text = item.get("metin", "").strip()
 
-    # Haber uzunluğuna göre yazı boyutunu otomatik ayarla
+    if not text:
+        raise ValueError(f"{i + 1}. haber metni boş.")
+
+    # Metin uzunluğuna göre otomatik font ayarı
     font_size = 23
     max_width = 565
     max_height = card_height - 36
@@ -112,7 +113,7 @@ for i, item in enumerate(news):
     while font_size >= 15:
         font = ImageFont.truetype(regular_path, font_size)
         lines = wrap_text(text, font, max_width)
-        line_height = font_size + 9
+        line_height = font_size + 8
 
         if len(lines) * line_height <= max_height:
             break
@@ -120,14 +121,16 @@ for i, item in enumerate(news):
         font_size -= 1
 
     if font_size < 15:
-        raise ValueError(f"{i + 1}. haber kartına sığmayacak kadar uzun.")
+        raise ValueError(
+            f"{i + 1}. haber kartına sığmayacak kadar uzun."
+        )
 
     total_height = len(lines) * line_height
     start_y = y + (card_height - total_height) // 2
 
     for line in lines:
         draw.text(
-            (108, start_y),
+            (105, start_y),
             line,
             font=font,
             fill=(15, 38, 65)
@@ -136,7 +139,7 @@ for i, item in enumerate(news):
 
 overlay.save("overlay.png")
 
-# Arka planın ilk karesini al
+# Arka planın ilk karesini kullan
 subprocess.run([
     "ffmpeg", "-y",
     "-i", "background.mp4",
@@ -144,7 +147,7 @@ subprocess.run([
     "background.jpg"
 ], check=True)
 
-# 10 saniyelik dikey video oluştur
+# 10 saniyelik dikey video
 subprocess.run([
     "ffmpeg", "-y",
     "-loop", "1",
