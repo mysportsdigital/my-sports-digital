@@ -1,0 +1,28 @@
+
+{
+  "kanal": "MY SPORTS DIGITAL",
+  "slogan": "SPORUN GÜNDEMİ",
+  "alt_metin": "SPORUN HER ANINDA",
+  "haberler": [
+    {
+      "sira": 1,
+      "metin": "Birinci haberin metni buraya gelecek."
+    },
+    {
+      "sira": 2,
+      "metin": "İkinci haberin metni buraya gelecek."
+    },
+    {
+      "sira": 3,
+      "metin": "Üçüncü haberin metni buraya gelecek."
+    },
+    {
+      "sira": 4,
+      "metin": "Dördüncü haberin metni buraya gelecek."
+    },
+    {
+      "sira": 5,
+      "metin": "Beşinci haberin metni buraya gelecek."
+    }
+  ]
+}
