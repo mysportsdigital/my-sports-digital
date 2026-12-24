@@ -18,39 +18,35 @@ if len(news) != 5:
 if not os.path.exists("background.mp4"):
     raise FileNotFoundError("background.mp4 bulunamadı.")
 
-# Türkçe karakter destekli yazı tipi
-font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-bold_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+# Modern ve temiz yazı tipi
+regular_path = "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf"
+bold_path = "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"
 
-title_font = ImageFont.truetype(bold_path, 34)
-subtitle_font = ImageFont.truetype(bold_path, 22)
-number_font = ImageFont.truetype(bold_path, 34)
-text_font = ImageFont.truetype(font_path, 20)
+if not os.path.exists(regular_path):
+    regular_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+    bold_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
-# Şeffaf haber tasarımı
+title_font = ImageFont.truetype(bold_path, 38)
+number_font = ImageFont.truetype(bold_path, 25)
+
+# Şeffaf tasarım katmanı
 overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
 draw = ImageDraw.Draw(overlay)
 
-# Üst marka alanı
+# ÜST BAŞLIK: yalnızca SPORUN GÜNDEMİ
 draw.rounded_rectangle(
-    (28, 25, 692, 115),
+    (35, 22, 685, 100),
     radius=22,
-    fill=(255, 255, 255, 225)
+    fill=(255, 255, 255, 205),
+    outline=(0, 190, 215, 190),
+    width=2
 )
 
 draw.text(
-    (360, 47),
-    data.get("kanal", "MY SPORTS DIGITAL"),
+    (360, 61),
+    "SPORUN GÜNDEMİ",
     font=title_font,
     fill=(12, 42, 75),
-    anchor="mm"
-)
-
-draw.text(
-    (360, 88),
-    data.get("slogan", "SPORUN GÜNDEMİ"),
-    font=subtitle_font,
-    fill=(0, 150, 190),
     anchor="mm"
 )
 
@@ -61,6 +57,7 @@ def wrap_text(text, font, max_width):
 
     for word in words:
         test = (current + " " + word).strip()
+
         if draw.textbbox((0, 0), test, font=font)[2] <= max_width:
             current = test
         else:
@@ -73,75 +70,73 @@ def wrap_text(text, font, max_width):
 
     return lines
 
-# Beş haber aynı anda ekranda
-card_top = 135
-card_height = 202
+# Beş haber için geniş ve dengeli kartlar
+card_top = 115
+card_height = 218
 gap = 10
 
 for i, item in enumerate(news):
     y = card_top + i * (card_height + gap)
 
+    # Daha şeffaf haber kutusu
     draw.rounded_rectangle(
         (28, y, 692, y + card_height),
-        radius=20,
-        fill=(255, 255, 255, 230),
-        outline=(0, 185, 215, 255),
-        width=3
+        radius=22,
+        fill=(255, 255, 255, 170),
+        outline=(0, 190, 215, 190),
+        width=2
     )
 
+    # Küçük ve zarif haber numarası
     draw.rounded_rectangle(
-        (42, y + 17, 100, y + 75),
-        radius=14,
-        fill=(0, 155, 195, 255)
+        (43, y + 18, 88, y + 63),
+        radius=12,
+        fill=(0, 155, 195, 235)
     )
 
     draw.text(
-        (71, y + 46),
+        (65, y + 40),
         str(i + 1),
         font=number_font,
         fill=(255, 255, 255),
         anchor="mm"
     )
 
-    text = item.get("metin", "")
-    font = text_font
-    lines = wrap_text(text, font, 550)
+    text = item.get("metin", "").strip()
 
-    while len(lines) > 5 and font.size > 15:
-        font = ImageFont.truetype(font_path, font.size - 1)
-        lines = wrap_text(text, font, 550)
+    # Haber uzunluğuna göre yazı boyutunu otomatik ayarla
+    font_size = 23
+    max_width = 565
+    max_height = card_height - 36
 
-    line_height = font.size + 8
+    while font_size >= 15:
+        font = ImageFont.truetype(regular_path, font_size)
+        lines = wrap_text(text, font, max_width)
+        line_height = font_size + 9
+
+        if len(lines) * line_height <= max_height:
+            break
+
+        font_size -= 1
+
+    if font_size < 15:
+        raise ValueError(f"{i + 1}. haber kartına sığmayacak kadar uzun.")
+
     total_height = len(lines) * line_height
     start_y = y + (card_height - total_height) // 2
 
     for line in lines:
         draw.text(
-            (118, start_y),
+            (108, start_y),
             line,
             font=font,
             fill=(15, 38, 65)
         )
         start_y += line_height
 
-# Alt marka alanı
-draw.rounded_rectangle(
-    (28, 1175, 692, 1250),
-    radius=20,
-    fill=(255, 255, 255, 225)
-)
-
-draw.text(
-    (360, 1212),
-    data.get("alt_metin", "SPORUN HER ANINDA"),
-    font=subtitle_font,
-    fill=(12, 42, 75),
-    anchor="mm"
-)
-
 overlay.save("overlay.png")
 
-# Arka planın ilk karesini alarak tamamen sabit görüntü oluştur
+# Arka planın ilk karesini al
 subprocess.run([
     "ffmpeg", "-y",
     "-i", "background.mp4",
@@ -169,4 +164,4 @@ subprocess.run([
     "output.mp4"
 ], check=True)
 
-print("MY Sports Digital videosu başarıyla oluşturuldu: output.mp4")
+print("MY Sports Digital videosu başarıyla oluşturuldu.")
